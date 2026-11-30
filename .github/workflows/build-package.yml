@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       suite-skip:
-        description: Apps to leave out (SUITE_SKIP), e.g. resume,ams
+        description: Apps to leave out (SUITE_SKIP), e.g. ams
         required: false
         type: string
         default: ''
@@ -35,14 +35,13 @@ jobs:
             lms-2.0-main/lms-2.0-main/frontend/package-lock.json
             ems/frontend/package-lock.json
             asset-manager/frontend/package-lock.json
-            ResumeEvaluator-main/frontend/package-lock.json
 
       # Kanban installs from its workspace root (frontend + tests share one lockfile).
       - name: Install frontend packages
         run: |
           skip=",$(echo "$SUITE_SKIP" | tr -d ' ' | tr 'A-Z' 'a-z'),"
           for entry in portal:portal/frontend kanban:Kanban-internal-main lms:lms-2.0-main/lms-2.0-main/frontend \
-                       expense:ems/frontend ams:asset-manager/frontend resume:ResumeEvaluator-main/frontend; do
+                       expense:ems/frontend ams:asset-manager/frontend; do
             app="${entry%%:*}"; dir="${entry#*:}"
             case "$skip" in *",$app,"*) echo "skipping $app (SUITE_SKIP)"; continue ;; esac
             echo "::group::npm ci ($dir)"

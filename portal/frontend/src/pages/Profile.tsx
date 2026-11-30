@@ -15,7 +15,6 @@ const APP_LOOK: Record<AppKey, { icon: string; tint: string }> = {
   expense: { icon: 'receipt', tint: p.tintExpense ?? '' },
   kanban: { icon: 'board', tint: p.tintKanban ?? '' },
   ams: { icon: 'package', tint: p.tintAms ?? '' },
-  resume: { icon: 'filecheck', tint: p.tintResume ?? '' },
 };
 const TABS = [
   { id: 'profile', label: 'Profile', icon: 'user' },

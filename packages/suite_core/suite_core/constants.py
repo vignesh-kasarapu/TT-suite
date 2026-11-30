@@ -3,8 +3,8 @@
 import os
 from typing import Literal
 
-App = Literal["kanban", "lms", "expense", "ams", "resume"]
-APPS: tuple[App, ...] = ("lms", "expense", "kanban", "ams", "resume")  # dashboard order
+App = Literal["kanban", "lms", "expense", "ams"]
+APPS: tuple[App, ...] = ("lms", "expense", "kanban", "ams")  # dashboard order
 
 # Suite-level role names per app (what the dashboard and the access matrix show).
 APP_ROLES: dict[str, tuple[str, ...]] = {
@@ -13,24 +13,23 @@ APP_ROLES: dict[str, tuple[str, ...]] = {
     "expense": ("member", "approver", "finance", "admin"),
     # Asset Manager: EMPLOYEE, ASSET_MANAGER, ADMIN
     "ams": ("employee", "manager", "admin"),
-    "resume": ("recruiter", "admin"),
 }
 
-APP_TITLES: dict[str, str] = {"kanban": "Kanban", "lms": "Leave (LMS)", "expense": "Expense (EMS)", "ams": "Assets (AMS)",
-              "resume": "Resume Evaluator"}
+APP_TITLES: dict[str, str] = {"kanban": "Kanban", "lms": "Leave (LMS)", "expense": "Expense (EMS)",
+              "ams": "Assets (AMS)"}
 
 # Each app's URL prefix behind the portal gateway.
 # (Not /assets: every built SPA already serves its hashed files under <prefix>/assets/.)
-APP_PATHS: dict[str, str] = {"kanban": "/kanban", "lms": "/lms", "expense": "/expense", "ams": "/ams", "resume": "/resume"}
+APP_PATHS: dict[str, str] = {"kanban": "/kanban", "lms": "/lms", "expense": "/expense", "ams": "/ams"}
 
 # Apps nobody sees (no dashboard card, no access request) until a global admin grants a role.
-# Global admins always have them, as admin.
-HIDDEN_UNLESS_GRANTED: frozenset[str] = frozenset({"resume"})
+# Global admins always have them, as admin. Empty today: every app in APPS is shown to everybody.
+HIDDEN_UNLESS_GRANTED: frozenset[str] = frozenset()
 
 
 def active_apps() -> tuple[App, ...]:
-    """The apps in this deployment: APPS minus SUITE_SKIP (comma-separated, e.g. "resume" for a
-    deployment built without the Resume Evaluator). Read on every call; unknown names are ignored."""
+    """The apps in this deployment: APPS minus SUITE_SKIP (comma-separated, e.g. "ams" for a
+    deployment built without Asset Management). Read on every call; unknown names are ignored."""
     skipped = {s.strip().lower() for s in os.environ.get("SUITE_SKIP", "").split(",") if s.strip()}
     return tuple(a for a in APPS if a not in skipped)
 

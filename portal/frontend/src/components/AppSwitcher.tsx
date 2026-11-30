@@ -9,7 +9,6 @@ const ITEMS: { key: AppKey; label: string; href: string; icon: string }[] = [
   { key: 'lms', label: 'Leave', href: '/lms/', icon: 'calendar' },
   { key: 'expense', label: 'Expense', href: '/expense/', icon: 'receipt' },
   { key: 'ams', label: 'Assets', href: '/ams/', icon: 'package' },
-  { key: 'resume', label: 'Resumes', href: '/resume/', icon: 'filecheck' },
 ];
 
 /** Dashboard plus the apps the person may open (full page loads). */

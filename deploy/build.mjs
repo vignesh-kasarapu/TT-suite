@@ -9,8 +9,8 @@
 //     static/{portal,kanban,lms,expense,ams}/ <- each built SPA (served by the portal gateway)
 //
 // Flags: --skip-frontend (reuse existing dist folders), --skip-install (no npm install),
-// --skip-apps=resume,kanban (or SUITE_SKIP=resume): leave apps out of the package entirely - their
-// frontend, backend and requirements (without `resume`: no torch, spaCy or sentence-transformers).
+// --skip-apps=ams,kanban (or SUITE_SKIP=ams): leave apps out of the package entirely - their
+// frontend, backend and requirements go with them.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -27,14 +27,13 @@ const ALL_APPS = {
   lms: { backend: 'lms-2.0-main/lms-2.0-main/backend-py', frontend: 'lms-2.0-main/lms-2.0-main/frontend' },
   expense: { backend: 'ems/backend', frontend: 'ems/frontend' },
   ams: { backend: 'asset-manager/backend', frontend: 'asset-manager/frontend' },
-  resume: { backend: 'ResumeEvaluator-main/backend', frontend: 'ResumeEvaluator-main/frontend' },
 };
 
 // Apps left out (same names as SUITE_SKIP in deploy/run.py). The portal is never skipped.
-// without-resume branch: the Resume Evaluator and Asset Management are left out unless SUITE_SKIP says otherwise.
+// This branch leaves Asset Management out unless SUITE_SKIP says otherwise.
 const skipArg = argv.find((a) => a.startsWith('--skip-apps='))?.slice('--skip-apps='.length);
 const skipped = new Set(
-  (skipArg ?? process.env.SUITE_SKIP ?? 'resume,ams').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+  (skipArg ?? process.env.SUITE_SKIP ?? 'ams').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
 );
 for (const name of skipped) {
   if (name === 'portal') {

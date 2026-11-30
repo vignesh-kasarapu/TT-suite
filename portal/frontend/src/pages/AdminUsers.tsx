@@ -14,7 +14,6 @@ const emptyDraft = (): Draft => ({
   expense: { role: null, leadTeamIds: [] },
   kanban: { role: null, leadTeamIds: [] },
   ams: { role: null, leadTeamIds: [] },
-  resume: { role: null, leadTeamIds: [] },
 });
 
 const STATUS_CLASS: Record<SuiteUser['status'], string> = {

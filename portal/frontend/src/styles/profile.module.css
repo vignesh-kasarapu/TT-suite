@@ -93,7 +93,6 @@
 .tintExpense { color: var(--color-warning); background: var(--color-warning-bg); }
 .tintKanban { color: var(--color-success); background: var(--color-success-bg); }
 .tintAms { color: var(--color-accent-text); background: var(--color-tint-2); }
-.tintResume { color: var(--color-warning); background: var(--color-warning-bg); }
 
 /* ---- devices */
 .devices { display: grid; gap: var(--space-3); }

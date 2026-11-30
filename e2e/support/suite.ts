@@ -5,7 +5,7 @@ export type AppKey = 'lms' | 'expense' | 'kanban' | 'ams';
 export const SKIPPED: ReadonlySet<string> = new Set(
   (process.env.SUITE_SKIP ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
 );
-/** The apps this deployment runs (the without-resume branch leaves out AMS too). */
+/** The apps this deployment runs (this branch leaves out AMS). */
 export const APPS: AppKey[] = (['lms', 'expense', 'kanban', 'ams'] as AppKey[]).filter((a) => !SKIPPED.has(a));
 /** Every app follows the suite's shared theme (chosen on the dashboard's Profile page). */
 export const THEMED_APPS: AppKey[] = APPS;

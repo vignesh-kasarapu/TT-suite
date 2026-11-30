@@ -8,7 +8,7 @@ import { applyPreferences, type Mode, type Preset } from '../../theme/theme-swit
 import { usePreferences } from './useMe';
 
 export const SUITE_APP = 'kanban';
-export type SuiteApp = 'kanban' | 'lms' | 'expense' | 'ams' | 'resume';
+export type SuiteApp = 'kanban' | 'lms' | 'expense' | 'ams';
 
 export interface SuitePreferences {
   preset: Preset;
@@ -41,7 +41,6 @@ export const SUITE_APPS: readonly { app: SuiteApp; href: string; label: string }
   { app: 'lms', href: '/lms/', label: 'suite.app.lms' },
   { app: 'expense', href: '/expense/', label: 'suite.app.expense' },
   { app: 'ams', href: '/ams/', label: 'suite.app.ams' },
-  { app: 'resume', href: '/resume/', label: 'suite.app.resume' },
 ];
 
 function here(): string {

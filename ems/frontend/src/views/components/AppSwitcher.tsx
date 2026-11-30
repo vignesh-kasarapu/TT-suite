@@ -13,7 +13,6 @@ const GLYPHS = {
   lms: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
   expense: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6M9 12h6M9 16h3',
   ams: 'M21 8 12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8',
-  resume: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 15l2 2 4-4',
   check: 'M5 12l5 5L20 7',
 } as const;
 
@@ -22,7 +21,6 @@ const APPS: { app: SuiteApp; href: string; label: string }[] = [
   { app: 'lms', href: '/lms/', label: 'Leave' },
   { app: 'expense', href: '/expense/', label: 'Expense' },
   { app: 'ams', href: '/ams/', label: 'Assets' },
-  { app: 'resume', href: '/resume/', label: 'Resumes' },
 ];
 const CURRENT: SuiteApp = 'expense';
 

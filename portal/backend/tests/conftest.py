@@ -30,8 +30,8 @@ ADMIN = "admin@tektalis.com"
 
 @pytest.fixture(autouse=True)
 def every_app(monkeypatch):
-    """Tests describe the full suite whatever SUITE_SKIP the run has (the without-resume CI sets it);
-    a test of a smaller deployment sets SUITE_SKIP itself (see `no_resume` in test_portal.py)."""
+    """Tests describe the full suite whatever SUITE_SKIP the run has (CI sets it);
+    a test of a smaller deployment sets SUITE_SKIP itself (see `no_ams` in test_portal.py)."""
     monkeypatch.delenv("SUITE_SKIP", raising=False)
 
 
@@ -60,7 +60,7 @@ class FakeApps:
         self.down: set[str] = set()
 
     def handler(self, request: httpx.Request) -> httpx.Response:
-        app = {"8002": "kanban", "8003": "lms", "8004": "expense", "8005": "ams", "8006": "resume"}[str(request.url.port)]
+        app = {"8002": "kanban", "8003": "lms", "8004": "expense", "8005": "ams"}[str(request.url.port)]
         if app in self.down:
             raise httpx.ConnectError("down")
         if request.url.path.startswith("/internal") and request.headers.get("x-internal-token") != TOKEN:

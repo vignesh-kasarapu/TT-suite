@@ -877,6 +877,5 @@
   "suite.app.lms": "Leave",
   "suite.app.expense": "Expense",
   "suite.app.ams": "Assets",
-  "suite.app.resume": "Resumes",
   "signIn.redirecting": "Taking you to the TT Suite sign-in"
 }

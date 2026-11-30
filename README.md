@@ -1,8 +1,8 @@
 # TT Suite
 
-> **Branch `without-resume`:** this branch builds and runs the suite **without the Resume Evaluator and without Asset Management (AMS)** (`SUITE_SKIP=resume,ams` by default): a much smaller image and far less memory. The full suite is on `with-resume` / `main`. See section 5, *Without the Resume Evaluator*.
+> **Branch `LMS-EMS-Kanban`:** this branch builds and runs the suite **without Asset Management (AMS)** (`SUITE_SKIP=ams` by default): a smaller image and less memory. See section 5, *Leaving an app out*.
 
-One Microsoft sign-in, one dashboard and one global admin for the Tektalis apps: **Kanban**, **LMS** (Leave), **EMS** (Expense), **AMS** (Asset Management) and the **Resume Evaluator**. Everything runs as processes on one server and uses one PostgreSQL database.
+One Microsoft sign-in, one dashboard and one global admin for the Tektalis apps: **Kanban**, **LMS** (Leave), **EMS** (Expense) and **AMS** (Asset Management). Everything runs as processes on one server and uses one PostgreSQL database.
 
 ```
  one server (or one Azure App Service)     one PostgreSQL database
@@ -11,23 +11,10 @@ One Microsoft sign-in, one dashboard and one global admin for the Tektalis apps:
    kanban  :8002  /kanban                   schema lms     -> Leave
    lms     :8003  /lms                      schema expense -> Expense
    expense :8004  /expense                  schema ams     -> Asset Management
-   ams     :8005  /ams                      schema resume  -> Resume Evaluator
-   resume  :8006  /resume
+   ams     :8005  /ams
 ```
 
-**Resume Evaluator** (`ResumeEvaluator-main/`):
-- **Who sees it:** the card shows only for **global admins** (always admin there) and people a global admin has given **recruiter** or **admin** in Users & access. Everyone else sees no card and can't ask for access.
-- **Sign-in:** Microsoft only, through the suite. Its own logins, the candidate Google sign-in and the public job board were removed.
-- **AI and email:** optional. Uncomment the `# --- resume ---` block in `.env` / `.env.docker` and set `LLM_API_KEY`, and the SMTP or IMAP lines, to use them.
-
-**Two editions, one code base:**
-
-| Edition | Branch | Build | Image / memory (idle) |
-|---|---|---|---|
-| **Full** | `with-resume` (= `main`) | `docker compose up -d --build` | 3.3 GB / about 1.4 GB |
-| **Without the Resume Evaluator** (and AMS) | `without-resume` | the same command (`SUITE_SKIP=resume,ams` is that branch's default) | 449 MB / about 0.45 GB |
-
-The lighter edition leaves the Resume Evaluator out completely: its code and AI libraries, its database schema, and its card, admin columns and switcher entries. See [Without the Resume Evaluator](#without-the-resume-evaluator-less-memory).
+Any app can be left out of a build with `SUITE_SKIP`: its code, its process and its place in the UI all go. See [Leaving an app out](#leaving-an-app-out-less-memory).
 
 **LMS (Leave) admin**, in Administration → Employees → **Edit employee**:
 - **Department and Region of working:** dropdowns, with **+** to add one and the pencil to rename the selected one.
@@ -86,7 +73,6 @@ TT-suite/
   lms-2.0-main/lms-2.0-main/     LMS
   ems/                           EMS
   asset-manager/                 AMS (Assets)
-  ResumeEvaluator-main/          Resume Evaluator
   portal/  packages/  deploy/  docs/
 ```
 
@@ -113,9 +99,9 @@ docker compose up --build
 
 [.env.docker.example](.env.docker.example) works **as is** for a try-out. Its production settings are commented-out `<...>` lines that you fill in later (see *Production mode* below). Without `.env.docker` at all, the defaults in [deploy/docker.defaults.env](deploy/docker.defaults.env) give the same try-out.
 
-The first build takes 20–40 minutes (it builds all six web apps and installs every backend, including the Resume Evaluator's AI libraries); later starts take seconds. **Without the Resume Evaluator** (`$env:SUITE_SKIP="resume"` before the command, or the `without-resume` branch) it is much quicker and the image is 449 MB instead of 3.3 GB. When the log shows the processes listening, open **http://localhost:8000** and pick a person on the sign-in page.
+The first build takes several minutes (it builds every web app and installs every backend); later starts take seconds. When the log shows the processes listening, open **http://localhost:8000** and pick a person on the sign-in page.
 
-- **What runs:** two containers, `db` (PostgreSQL 17) and `app` (portal, Kanban, LMS, EMS, Asset Management and the Resume Evaluator). The [Dockerfile](Dockerfile) builds the same package Azure runs.
+- **What runs:** two containers, `db` (PostgreSQL 17) and `app` (portal, Kanban, LMS, EMS and Asset Management). The [Dockerfile](Dockerfile) builds the same package Azure runs.
 - **Out of the box it is try-out mode:** developer sign-in (pick a person, no Microsoft account) and the stub mailer (emails are recorded, never sent). The people in [deploy/seed.json](deploy/seed.json) are there on the first start.
 - **Data is kept** between restarts in Docker volumes (database and uploaded files).
 - **Stop:** Ctrl+C, or `docker compose down` from another terminal. `docker compose down -v` also deletes the data and starts fresh next time.
@@ -127,7 +113,6 @@ The first build takes 20–40 minutes (it builds all six web apps and installs e
 Uploaded attachments from every app go to one SharePoint document library:
 - **Leave:** leave-request attachments, in the folder of the employee whose leave it is.
 - **Expense:** claim receipts, in the claimant's folder.
-- **Resume Evaluator:** resumes, in the folder of the person who uploaded them. Resumes that arrive by email, OneDrive or the SharePoint fetch go to `Inbox`.
 
 The layout is `<App>/<EmployeeCode - Name>/<file>_<YYYY-MM-DD_HHMMSS>.<ext>`. Folders are created the first time someone uploads.
 
@@ -148,7 +133,7 @@ The layout is `<App>/<EmployeeCode - Name>/<file>_<YYYY-MM-DD_HHMMSS>.<ext>`. Fo
 3. **Apply it.**
    - **Docker:** `docker compose up -d --build`. Use `--build` the first time, so the image has the SharePoint code. After that, a settings change needs only `docker compose up -d`.
    - **Local run:** restart `npm run suite:run`.
-4. **Check it.** Upload an attachment in Leave, Expense or the Resume Evaluator. The folders appear in the library, for example `Leave/TT1042 - Asha Rao/medical_2026-10-28_101500.pdf`. If something is wrong, the app shows the reason and the details are in that app's log file (see Logs).
+4. **Check it.** Upload an attachment in Leave or Expense. The folders appear in the library, for example `Leave/TT1042 - Asha Rao/medical_2026-10-28_101500.pdf`. If something is wrong, the app shows the reason and the details are in that app's log file (see Logs).
 
 Leave `SHAREPOINT_SITE` empty (or commented out) to keep files on the server as before. Files saved before SharePoint was turned on stay where they are and still open from the apps.
 
@@ -159,7 +144,7 @@ Every app reads its settings from **one file**: `TT-suite/.env` for local runs, 
 #### Logs
 
 - **One line per request.** Everything goes through the portal, which logs each request as one line: request ID, user, app, method, path, status, milliseconds and IP. Example: `request_id=3f2a… user=asha@tektalis.com app=lms method=POST path=/lms/api/leave status=201 ms=48`. The request ID is passed on to the app and returned in the `X-Request-ID` response header, so one request can be followed through the app's own log lines.
-- **One daily file per app.** Everything the suite prints, including app error tracebacks, goes to that app's own file: `logs/<app>/<app>-YYYY-MM-DD.log` for `portal`, `kanban`, `lms`, `expense`, `ams` and `resume`. The portal file also holds the launcher's lines and every request line. A request for an app (for example `app=lms`) is also copied into that app's file, so each file shows the app's requests next to its own errors. Lines are timestamped, and files older than `LOG_RETENTION_DAYS` (default 30) are deleted.
+- **One daily file per app.** Everything the suite prints, including app error tracebacks, goes to that app's own file: `logs/<app>/<app>-YYYY-MM-DD.log` for `portal`, `kanban`, `lms`, `expense` and `ams`. The portal file also holds the launcher's lines and every request line. A request for an app (for example `app=lms`) is also copied into that app's file, so each file shows the app's requests next to its own errors. Lines are timestamped, and files older than `LOG_RETENTION_DAYS` (default 30) are deleted.
   - **Docker:** the files are in `/data/logs/<app>/`, which survives restarts and rebuilds. Follow today's LMS file with ``docker compose exec app sh -c 'tail -f /data/logs/lms/lms-$(date +%F).log'``, or copy every file out with `docker compose cp app:/data/logs ./logs`.
   - **Local runs** (`npm run suite:run`): the files are in `TT-suite/logs/<app>/`.
   - **Elsewhere:** set `LOG_DIR` to choose the folder.
@@ -273,16 +258,14 @@ Only one port needs setting up. The other four are internal and fixed.
 | 8003 | LMS | No, same as Kanban. |
 | 8004 | EMS | No, same as Kanban. |
 | 8005 | AMS (Asset Management) | No, same as Kanban. |
-| 8006 | Resume Evaluator | No, same as Kanban. |
 
-Users never reach 8002–8006: the portal forwards `/kanban/*`, `/lms/*`, `/expense/*`, `/ams/*` and `/resume/*` to them inside the machine.
+Users never reach 8002–8005: the portal forwards `/kanban/*`, `/lms/*`, `/expense/*` and `/ams/*` to them inside the machine.
 
 ```
  browser ──443 (HTTPS)──> nginx ──> 127.0.0.1:8000 portal ──> 127.0.0.1:8002 kanban
                                                            ──> 127.0.0.1:8003 lms
                                                            ──> 127.0.0.1:8004 expense
                                                            ──> 127.0.0.1:8005 ams
-                                                           ──> 127.0.0.1:8006 resume
 ```
 
 **Firewall:** open only **80** and **443**, and close **8000** (Step 8). The portal listens on all network interfaces (`0.0.0.0:8000`); without that rule, people could bypass nginx and HTTPS. 8002–8004 can't be reached from outside anyway.
@@ -529,8 +512,8 @@ The whole suite (portal plus the five apps) runs in **one App Service web app** 
 
 | Way | When | Guide |
 |---|---|---|
-| **A. Container (recommended)** | The suite's Docker image from Azure Container Registry. Everything works, including OCR in the Resume Evaluator. | deploy/README §3–§12 |
-| **B. Code deploy** | Deploy the `dist-suite` folder; Azure installs the Python packages. There is no OCR for scanned resumes. | deploy/README §13 |
+| **A. Container (recommended)** | The suite's Docker image from Azure Container Registry. | deploy/README §3–§12 |
+| **B. Code deploy** | Deploy the `dist-suite` folder; Azure installs the Python packages. | deploy/README §13 |
 
 **Database scripts:**
 - **New, empty database:** run `deploy/sql/azure-full-schema.sql` **once**. It creates the roles, the six schemas and every table (§4).
@@ -546,33 +529,32 @@ The whole suite (portal plus the five apps) runs in **one App Service web app** 
 4. **Image:** `az acr build -r <acr> -t tt-suite:1.0.0 .` (§6).
 5. **Web app:** the image, Always On, the health check `/api/health`, HTTPS only and **1 instance** (§7).
 6. **App settings** (§8): `DEV_MODE=false`, `PUBLIC_BASE_URL`, the two database URLs, the three Entra values, `SEED_GLOBAL_ADMIN_EMAIL`, three random secrets, the mail settings, the `/home/data` folders, and optionally SharePoint.
-7. **Check:** `/api/health` shows all six services `ok` (five without the Resume Evaluator), then sign in as the first global admin (§9).
+7. **Check:** `/api/health` shows every service `ok`, then sign in as the first global admin (§9).
 
 **Every release:** build and push a new image tag, point the web app at it, and check `/api/health` (§10).
 
 **Ports on Azure:** nothing to open. Azure takes HTTPS on 443 and forwards it to port 8000 inside the app (`WEBSITES_PORT=8000`); ports 8002–8006 stay internal.
 
-### Without the Resume Evaluator (less memory)
+### Leaving an app out (less memory)
 
-The Resume Evaluator is by far the heaviest part of the suite: its AI libraries (torch, sentence-transformers, spaCy), the OCR engine and its language model take most of the image and most of the memory. One setting, **`SUITE_SKIP=resume`**, builds and runs the suite without it, from the database to the UI:
-- **Image:** no Resume Evaluator code, and none of its libraries.
+**`SUITE_SKIP`** builds and runs the suite without an app, from the database to the UI. This
+branch's default is `ams`:
+- **Image:** none of that app's code.
 - **Running:** its process is not started.
-- **Database:** no `resume` schema.
+- **Database:** its schema is never created.
 - **UI:** no dashboard card, admin column or app-switcher entry, not even for global admins.
 
 | Where | What to do |
 |---|---|
-| **Docker** | `$env:SUITE_SKIP="resume,ams"; docker compose up -d --build` (or put `SUITE_SKIP=resume,ams` in the root `.env`) |
-| **Azure, container** | `az acr build -r <acr> --build-arg SUITE_SKIP=resume,ams -t tt-suite:1.0.0-lite .` (the image remembers the setting) |
-| **Azure, code deploy** | `$env:SUITE_SKIP="resume,ams"; npm run suite:package`, plus the App Service setting `SUITE_SKIP=resume,ams` |
-| **New database** | Run `deploy/sql/azure-full-schema-without-resume.sql` instead of `azure-full-schema.sql` |
+| **Docker** | `$env:SUITE_SKIP="ams"; docker compose up -d --build` (or put `SUITE_SKIP=ams` in the root `.env`) |
+| **Azure, container** | `az acr build -r <acr> --build-arg SUITE_SKIP=ams -t tt-suite:1.0.0-lite .` (the image remembers the setting) |
+| **Azure, code deploy** | `$env:SUITE_SKIP="ams"; npm run suite:package`, plus the App Service setting `SUITE_SKIP=ams` |
+| **New database** | Run `deploy/sql/azure-full-schema-lms-ems-kanban.sql` instead of `azure-full-schema.sql` |
 
-- **Measured (Docker, idle):** image **449 MB instead of 3.3 GB**; memory about **0.45 GB instead of 1.4 GB**. The Resume Evaluator also needs a lot more while it scores resumes.
-- **The `without-resume` branch** has this switched on by default, and leaves out **Asset Management (AMS)** too: `SUITE_SKIP=resume,ams`. AMS's card, switcher entries, admin column and process are gone; its code and `ams` schema stay, so removing `ams` from the setting brings it back with its data. `with-resume` and `main` have every app.
-- **To switch the Resume Evaluator back on later:** build again without the setting, then restart. It creates its own schema on its first start.
+- **To switch an app back on later:** build again without it in the setting, then restart. It creates its own schema on its first start.
 - **Roles already granted there** stay in the database, hidden, and come back when it is switched on.
-- **Other apps:** the same setting leaves out any of `kanban`, `lms`, `expense`, `ams`, comma-separated. The portal can't be left out.
-- **Full details:** [deploy/README.md section 15](deploy/README.md#15-without-the-resume-evaluator-less-memory).
+- **Which apps:** any of `kanban`, `lms`, `expense`, `ams`, comma-separated. The portal can't be left out.
+- **Full details:** [deploy/README.md section 15](deploy/README.md#15-leaving-an-app-out-less-memory).
 
 ---
 
@@ -601,9 +583,8 @@ npm run suite:package                      # build it (the branch's default set 
 
 | You want | Command |
 |---|---|
-| The branch's default | `npm run suite:package`. On `main` / `with-resume` that's **every app**; on `without-resume` it leaves out the Resume Evaluator and AMS. |
-| Without the Resume Evaluator (much smaller) | `$env:SUITE_SKIP="resume"; npm run suite:package` |
-| Every app, also on `without-resume` | `$env:SUITE_SKIP="none"; npm run suite:package` |
+| The branch's default | `npm run suite:package`. On this branch that leaves out AMS. |
+| Every app, also on this branch | `$env:SUITE_SKIP="none"; npm run suite:package` |
 | Faster rebuild: the web apps are already built | `node deploy/build.mjs --skip-frontend` (only re-packages the backends) |
 
 Clear the setting afterwards with `Remove-Item Env:SUITE_SKIP`, or open a new terminal.
@@ -617,15 +598,14 @@ Clear the setting afterwards with `Remove-Item Env:SUITE_SKIP`, or open a new te
      requirements.txt      one merged list for every backend (first version wins, extras combined)
      deploy/run.py         startup command: python deploy/run.py
      packages/suite_core/  the shared library
-     apps/<app>/           each backend: portal, kanban, lms, expense, ams (+ resume)
+     apps/<app>/           each backend: portal, kanban, lms, expense, ams
      static/<app>/         each built web app
    ```
-   It ends with `suite:package -> dist-suite`. With `SUITE_SKIP` it also prints `skipping: resume`.
+   It ends with `suite:package -> dist-suite`. With `SUITE_SKIP` it also prints `skipping: ams`.
 
 **Check it:**
 ```powershell
 dir dist-suite\apps                                   # the apps that went in
-Select-String -Path dist-suite\requirements.txt -Pattern "torch"   # nothing = no Resume Evaluator libraries
 ```
 
 **Try it before deploying (optional).** Run the package itself against your local database, with your `.env`:

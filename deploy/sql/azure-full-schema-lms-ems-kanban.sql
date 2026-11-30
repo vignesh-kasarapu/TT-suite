@@ -1,10 +1,10 @@
 -- =====================================================================================================
 -- TT Suite (LMS, EMS and Kanban): full database schema for a NEW, EMPTY Azure Database for PostgreSQL
 --
--- For the deployment without the Resume Evaluator and Asset Management (SUITE_SKIP=resume,ams).
+-- For the deployment without Asset Management (SUITE_SKIP=ams).
 -- Creates everything the suite needs before its first start:
 --   * roles   app_owner (owns the schemas, runs migrations)  and  app_rw (what the apps use at runtime)
---   * schemas app (people, access, sessions), kanban, lms (Leave), expense (EMS) - no ams, no resume
+--   * schemas app (people, access, sessions), kanban, lms (Leave), expense (EMS) - no ams
 --   * every table, index, constraint, sequence and grant, and each app's migration-version rows
 -- No data: the apps add their reference data and the first global admin on first start, and apply any
 -- newer migrations themselves.
@@ -16,7 +16,7 @@
 --   3. App Service settings (URL-encode special characters in the passwords):
 --        DATABASE_OWNER_URL = postgresql://app_owner:<owner password>@<server>.postgres.database.azure.com:5432/ttsuite?sslmode=require
 --        DATABASE_URL       = postgresql://app_rw:<app password>@<server>.postgres.database.azure.com:5432/ttsuite?sslmode=require
---        SUITE_SKIP         = resume,ams
+--        SUITE_SKIP         = ams
 --   4. Put CHANGE-ME back on the two lines before you save or share this file.
 -- Safe to retry: it refuses to run on a database that already has the suite schemas.
 --
@@ -156,7 +156,7 @@ CREATE TABLE app.app_access (
     source text DEFAULT 'app'::text NOT NULL,
     updated_by text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT app_access_app_check CHECK ((app = ANY (ARRAY['kanban'::text, 'lms'::text, 'expense'::text, 'ams'::text, 'resume'::text]))),
+    CONSTRAINT app_access_app_check CHECK ((app = ANY (ARRAY['kanban'::text, 'lms'::text, 'expense'::text, 'ams'::text]))),
     CONSTRAINT app_access_source_check CHECK ((source = ANY (ARRAY['global'::text, 'app'::text])))
 );
 
@@ -285,7 +285,7 @@ CREATE TABLE app.role_request (
     decision_note text DEFAULT ''::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     decided_at timestamp with time zone,
-    CONSTRAINT role_request_app_check CHECK ((app = ANY (ARRAY['kanban'::text, 'lms'::text, 'expense'::text, 'ams'::text, 'resume'::text]))),
+    CONSTRAINT role_request_app_check CHECK ((app = ANY (ARRAY['kanban'::text, 'lms'::text, 'expense'::text, 'ams'::text]))),
     CONSTRAINT role_request_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'declined'::text, 'cancelled'::text])))
 );
 
@@ -6513,7 +6513,6 @@ INSERT INTO app.schema_version (id, applied_at) VALUES ('0002_asset_manager', '2
 INSERT INTO app.schema_version (id, applied_at) VALUES ('0003_inbox_requests_sessions', '2026-10-27 18:23:42.795885+00');
 INSERT INTO app.schema_version (id, applied_at) VALUES ('0004_profile_details', '2026-10-27 18:23:42.812318+00');
 INSERT INTO app.schema_version (id, applied_at) VALUES ('0005_profile_owned_fields', '2026-10-27 18:23:42.825766+00');
-INSERT INTO app.schema_version (id, applied_at) VALUES ('0006_resume_app', '2026-10-27 18:23:42.84217+00');
 INSERT INTO app.schema_version (id, applied_at) VALUES ('0007_employee_code', '2026-10-27 18:23:42.854722+00');
 INSERT INTO expense.alembic_version (version_num) VALUES ('7c3d9e1a2b4f');
 INSERT INTO kanban.alembic_version (version_num) VALUES ('0021_suite_user');

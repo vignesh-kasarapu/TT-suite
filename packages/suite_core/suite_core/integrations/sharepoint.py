@@ -1,4 +1,4 @@
-"""Attachments in SharePoint, shared by every suite app (sync: LMS, EMS and the Resume Evaluator are sync).
+"""Attachments in SharePoint, shared by every suite app (LMS and EMS call it synchronously).
 
 Layout in the one document library (SHAREPOINT_SITE + SHAREPOINT_LIBRARY):
 

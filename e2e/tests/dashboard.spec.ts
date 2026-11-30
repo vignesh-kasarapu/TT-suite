@@ -28,10 +28,9 @@ test('a person sees cards (and switcher entries) only for the apps they can open
   for (const app of APPS.filter((x) => x !== 'lms')) {
     await expect(page.getByTestId(`card-${app}`), app).toHaveCount(0);
   }
-  await expect(page.getByTestId('card-resume')).toHaveCount(0);
   await page.getByTestId('app-switcher-open').click();
   await expect(page.getByTestId('app-lms')).toBeVisible();
-  for (const app of ['expense', 'kanban', 'ams', 'resume']) {
+  for (const app of ['expense', 'kanban', 'ams']) {
     await expect(page.getByTestId(`app-${app}`), app).toHaveCount(0);
   }
 });

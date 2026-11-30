@@ -2,11 +2,11 @@
 
     python deploy/sql/lms_ems_kanban.py
 
-For the LMS-EMS-Kanban deployment (SUITE_SKIP=resume,ams): the same setup as azure-full-schema.sql
-without the `resume` and `ams` schemas, and in plain SQL, so it runs from a query tool's Run button
-(pgAdmin, Azure Data Studio, DBeaver) as well as with psql. The two passwords are set on the first
-lines instead of with psql's -v. The suite tables' CHECK constraints keep 'ams' and 'resume', so either
-app can be switched on later (it creates its own schema on its first start).
+For the LMS-EMS-Kanban deployment (SUITE_SKIP=ams): the same setup as azure-full-schema.sql without
+the `ams` schema, and in plain SQL, so it runs from a query tool's Run button (pgAdmin, Azure Data
+Studio, DBeaver) as well as with psql. The two passwords are set on the first lines instead of with
+psql's -v. The suite tables' CHECK constraints keep 'ams', so Asset Management can be switched on
+later (it creates its own schema on its first start).
 """
 import pathlib
 import re
@@ -14,7 +14,7 @@ import re
 HERE = pathlib.Path(__file__).resolve().parent
 SOURCE = HERE / "azure-full-schema.sql"
 TARGET = HERE / "azure-full-schema-lms-ems-kanban.sql"
-DROPPED = ("resume", "ams")
+DROPPED = ("ams",)
 
 text = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
 
@@ -25,10 +25,10 @@ rest = HEADER_END + rest
 header = """-- =====================================================================================================
 -- TT Suite (LMS, EMS and Kanban): full database schema for a NEW, EMPTY Azure Database for PostgreSQL
 --
--- For the deployment without the Resume Evaluator and Asset Management (SUITE_SKIP=resume,ams).
+-- For the deployment without Asset Management (SUITE_SKIP=ams).
 -- Creates everything the suite needs before its first start:
 --   * roles   app_owner (owns the schemas, runs migrations)  and  app_rw (what the apps use at runtime)
---   * schemas app (people, access, sessions), kanban, lms (Leave), expense (EMS) - no ams, no resume
+--   * schemas app (people, access, sessions), kanban, lms (Leave), expense (EMS) - no ams
 --   * every table, index, constraint, sequence and grant, and each app's migration-version rows
 -- No data: the apps add their reference data and the first global admin on first start, and apply any
 -- newer migrations themselves.
@@ -40,7 +40,7 @@ header = """-- =================================================================
 --   3. App Service settings (URL-encode special characters in the passwords):
 --        DATABASE_OWNER_URL = postgresql://app_owner:<owner password>@<server>.postgres.database.azure.com:5432/ttsuite?sslmode=require
 --        DATABASE_URL       = postgresql://app_rw:<app password>@<server>.postgres.database.azure.com:5432/ttsuite?sslmode=require
---        SUITE_SKIP         = resume,ams
+--        SUITE_SKIP         = ams
 --   4. Put CHANGE-ME back on the two lines before you save or share this file.
 -- Safe to retry: it refuses to run on a database that already has the suite schemas.
 --
@@ -94,7 +94,7 @@ assert part1_psql in rest, "Part 1 of azure-full-schema.sql changed: update this
 rest = rest.replace(part1_psql, part1_plain)
 
 # The schema lists in the run-twice guard and the final check.
-all_schemas = "('app', 'kanban', 'lms', 'expense', 'ams', 'resume')"
+all_schemas = "('app', 'kanban', 'lms', 'expense', 'ams')"
 assert rest.count(all_schemas) == 2, all_schemas
 rest = rest.replace(all_schemas, "('app', 'kanban', 'lms', 'expense')")
 
@@ -125,8 +125,8 @@ out = header + rest
 
 assert not re.search(r"^\\", out, flags=re.M), "a psql meta-command is left"
 assert ":'" not in out, "a psql variable is left"
-left = [line for line in out.splitlines() if re.search(r"\b(ams|resume)\.", line)
-        or re.search(r"SCHEMA (ams|resume)\b", line)]
-assert not left, f"still mentions schema ams/resume: {left[:3]}"
+left = [line for line in out.splitlines() if re.search(r"\bams\.", line)
+        or re.search(r"SCHEMA ams\b", line)]
+assert not left, f"still mentions schema ams: {left[:3]}"
 TARGET.write_text(out, encoding="utf-8", newline="\n")
-print(f"{TARGET.name}: {len(parts) - len(kept)} ams/resume sections removed")
+print(f"{TARGET.name}: {len(parts) - len(kept)} ams sections removed")

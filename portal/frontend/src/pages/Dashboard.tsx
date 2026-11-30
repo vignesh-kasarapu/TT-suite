@@ -11,7 +11,6 @@ const LOOK: Record<AppKey, { icon: string; tint: string }> = {
   expense: { icon: 'receipt', tint: s.tint1 ?? '' },
   kanban: { icon: 'board', tint: s.tint3 ?? '' },
   ams: { icon: 'package', tint: s.tint2 ?? '' },
-  resume: { icon: 'filecheck', tint: s.tint1 ?? '' },
 };
 
 /**

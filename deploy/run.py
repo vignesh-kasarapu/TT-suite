@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import hashlib
 import os
 import re
 import signal
@@ -41,9 +40,8 @@ LAYOUT = {
     "lms": ("apps/lms", "lms-2.0-main/lms-2.0-main/backend-py"),
     "expense": ("apps/expense", "ems/backend"),
     "ams": ("apps/ams", "asset-manager/backend"),
-    "resume": ("apps/resume", "ResumeEvaluator-main/backend"),
 }
-APP_PORTS = {"kanban": 8002, "lms": 8003, "expense": 8004, "ams": 8005, "resume": 8006}
+APP_PORTS = {"kanban": 8002, "lms": 8003, "expense": 8004, "ams": 8005}
 RESTART_BACKOFF_S = (2, 5, 10, 30, 60)
 
 
@@ -96,16 +94,6 @@ def child_env(name: str) -> dict[str, str]:
     if name == "expense":
         env.setdefault("CORS_ORIGINS", public)
         env.setdefault("UPLOAD_DIR", str(data_dir("expense") / "uploads"))
-    if name == "resume":
-        # Its signing key (share links) is derived from the suite secret: one secret to manage.
-        env.setdefault("SECRET_KEY", hashlib.sha256(f"resume:{env.get('APP_SECRET', '')}".encode()).hexdigest())
-        # Fernet key for the PANs and mailbox passwords it stores (stable while APP_SECRET is).
-        env.setdefault("PAN_ENCRYPTION_KEY", base64.urlsafe_b64encode(
-            hashlib.sha256(f"resume-pan:{env.get('APP_SECRET', '')}".encode()).digest()).decode())
-        # Its own folder (the Docker image sets UPLOAD_DIR for EMS; RESUME_UPLOAD_DIR is the volume path).
-        env["UPLOAD_DIR"] = env.get("RESUME_UPLOAD_DIR") or str(data_dir("resume") / "uploads")
-        env.setdefault("APP_URL", f"{public}/resume")
-        env.setdefault("BACKEND_URL", f"{public}/resume/api/v1")
     return env
 
 
@@ -419,7 +407,7 @@ def main() -> None:
     load_suite_env()
     start_daily_log()
     apply_dev_mode()
-    # SUITE_SKIP=resume (comma-separated): apps left out of this deployment. The portal always runs.
+    # SUITE_SKIP=ams (comma-separated): apps left out of this deployment. The portal always runs.
     skip = {s.strip().lower() for s in os.environ.get("SUITE_SKIP", "").split(",") if s.strip()}
     for name in sorted(skip - set(APP_PORTS)):
         print(f"[suite] SUITE_SKIP: {name!r} " + ("cannot be skipped" if name == "portal" else "is not an app") + "; ignored",

@@ -44,7 +44,7 @@ class MeService:
 
     async def access(self, person: Person) -> dict[str, str | None]:
         """The person's role per app. A global admin always holds the hidden-unless-granted apps
-        (the Resume Evaluator) as admin; the role is provisioned there on first launch."""
+        as admin; the role is provisioned there on first launch."""
         held = await self.repo.access_of(person.id)
         if person.is_global_admin:
             for app in HIDDEN_UNLESS_GRANTED:

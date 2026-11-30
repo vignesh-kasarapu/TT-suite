@@ -52,7 +52,6 @@ class Settings(BaseSettings):
     LMS_URL: str = "http://127.0.0.1:8003"
     EXPENSE_URL: str = "http://127.0.0.1:8004"
     AMS_URL: str = "http://127.0.0.1:8005"
-    RESUME_URL: str = "http://127.0.0.1:8006"
 
     # Kanban's mail stack (D-132): stub (dev only) | graph | smtp.
     MAIL_PROVIDER: Literal["stub", "graph", "smtp"] = "stub"
@@ -97,8 +96,8 @@ class Settings(BaseSettings):
         return self
 
     def app_url(self, app: str) -> str:
-        return {"kanban": self.KANBAN_URL, "lms": self.LMS_URL, "expense": self.EXPENSE_URL, "ams": self.AMS_URL,
-                "resume": self.RESUME_URL}[app]
+        return {"kanban": self.KANBAN_URL, "lms": self.LMS_URL, "expense": self.EXPENSE_URL,
+                "ams": self.AMS_URL}[app]
 
     def public_config(self) -> dict[str, object]:
         return {k: v for k, v in self.model_dump().items() if k not in SECRET_KEYS}

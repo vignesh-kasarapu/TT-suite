@@ -23,9 +23,9 @@ ALL_MIGRATIONS = [
     "0003_inbox_requests_sessions",
     "0004_profile_details",
     "0005_profile_owned_fields",
-    "0006_resume_app",
     "0007_employee_code",
     "0008_personal_details",
+    "0009_remove_resume_app",
 ]
 
 OWNER = os.environ.get("SUITE_TEST_OWNER_URL", "postgresql://app_owner:dev@localhost:5433/ttsuite_test")

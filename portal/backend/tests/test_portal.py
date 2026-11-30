@@ -24,7 +24,7 @@ async def test_seeded_global_admin_has_admin_everywhere(portal):
     await sign_in(portal, ADMIN)
     me = (await portal.get("/api/me")).json()
     assert me["isGlobalAdmin"] is True
-    assert me["access"] == {"kanban": "admin", "lms": "admin", "expense": "admin", "ams": "admin", "resume": "admin"}
+    assert me["access"] == {"kanban": "admin", "lms": "admin", "expense": "admin", "ams": "admin"}
     assert me["preferences"] == {"preset": "linen", "mode": "system"}
 
 
@@ -38,7 +38,7 @@ async def test_invite_grants_roles_in_each_app_and_sends_one_mail(portal, fake_a
     assert res.status_code == 201, res.text
     body = res.json()
     assert body["errors"] == []
-    assert body["user"]["access"] == {"kanban": "lead", "lms": "admin", "expense": "member", "ams": None, "resume": None}
+    assert body["user"]["access"] == {"kanban": "lead", "lms": "admin", "expense": "member", "ams": None}
     kanban_call = [c for c in fake_apps.calls if c[0] == "kanban" and c[1] == "/internal/provision"][-1]
     assert kanban_call[2]["kanban_lead_team_ids"] == ["T1"] and kanban_call[2]["source"] == "global"
     mail = (await portal.get("/api/dev/mail")).json()["items"]
@@ -94,11 +94,11 @@ async def test_change_access_and_deactivate(portal, fake_apps):
     await sign_in(portal, ADMIN)
     uid = (await portal.post("/api/admin/users", json={"email": "d@tektalis.com", "employeeCode": "EMP-D", "access": {"expense": {"role": "member"}}})).json()["user"]["id"]
     res = await portal.put(f"/api/admin/users/{uid}/access", json={"expense": {"role": "finance"}, "lms": {"role": "manager"}})
-    assert res.json()["user"]["access"] == {"kanban": None, "lms": "manager", "expense": "finance", "ams": None, "resume": None}
+    assert res.json()["user"]["access"] == {"kanban": None, "lms": "manager", "expense": "finance", "ams": None}
     res = await portal.patch(f"/api/admin/users/{uid}", json={"status": "inactive"})
     body = res.json()
     assert body["user"]["status"] == "inactive"
-    assert body["user"]["access"] == {"kanban": None, "lms": None, "expense": None, "ams": None, "resume": None}
+    assert body["user"]["access"] == {"kanban": None, "lms": None, "expense": None, "ams": None}
     assert (await portal.post("/api/auth/dev/sign-in", json={"email": "d@tektalis.com"})).status_code == 403
 
 
@@ -255,7 +255,7 @@ async def test_pages_and_bundles_go_out_gzipped(portal):
 async def test_health_reports_every_service(portal):
     body = (await portal.get("/api/health")).json()
     assert body["database"] == "ok"
-    assert set(body["services"]) == {"portal", "kanban", "lms", "expense", "ams", "resume"}
+    assert set(body["services"]) == {"portal", "kanban", "lms", "expense", "ams"}
 
 
 async def test_bulk_invite_reports_each_row(portal, fake_apps):
@@ -272,7 +272,7 @@ async def test_bulk_invite_reports_each_row(portal, fake_apps):
     assert res.status_code == 200, res.text
     rows = res.json()["results"]
     assert [r["email"] for r in rows] == ["a1@tektalis.com", "old@tektalis.com", "a2@tektalis.com", "a3@tektalis.com"]
-    assert rows[0]["ok"] and rows[0]["user"]["access"] == {"kanban": "lead", "lms": "manager", "expense": None, "ams": None, "resume": None}
+    assert rows[0]["ok"] and rows[0]["user"]["access"] == {"kanban": "lead", "lms": "manager", "expense": None, "ams": None}
     assert not rows[1]["ok"] and rows[1]["code"] == "ALREADY_INVITED"
     assert not rows[2]["ok"] and rows[2]["code"] == "LEAD_NEEDS_TEAM"
     assert rows[3]["ok"] and rows[3]["errors"][0]["app"] == "expense" and rows[3]["user"]["access"]["lms"] == "employee"
@@ -315,9 +315,9 @@ async def test_seed_file_fills_missing_and_never_overwrites(portal, fake_apps):
     await seed_admin(portal)
     await sign_in(portal, ADMIN)
     users = {u["email"]: u for u in (await portal.get("/api/admin/users")).json()["items"]}
-    assert users["seed.lead@tektalis.com"]["access"] == {"kanban": "lead", "lms": "manager", "expense": None, "ams": None, "resume": None}
+    assert users["seed.lead@tektalis.com"]["access"] == {"kanban": "lead", "lms": "manager", "expense": None, "ams": None}
     assert users["seed.lead@tektalis.com"]["status"] == "invited" and users["seed.lead@tektalis.com"]["name"] == "Seed Lead"
-    assert users["seed.ghost@tektalis.com"]["access"] == {"kanban": None, "lms": None, "expense": "member", "ams": None, "resume": None}  # unknown team: Kanban skipped
+    assert users["seed.ghost@tektalis.com"]["access"] == {"kanban": None, "lms": None, "expense": "member", "ams": None}  # unknown team: Kanban skipped
     assert users["seed.boss@tektalis.com"]["isGlobalAdmin"] is True
     mail = (await portal.get("/api/dev/mail")).json()["items"]
     assert not [m for m in mail if m["to"].startswith("seed.")]  # seeding sends no invitations
@@ -537,51 +537,32 @@ async def test_global_admin_edits_details_and_the_apps_follow(portal, fake_apps)
 
 
 
-# ---- SUITE_SKIP=resume: a deployment built without the Resume Evaluator --------------------------
+# ---- SUITE_SKIP=ams: a deployment built without Asset Management ------------------------------
 @pytest.fixture
-def no_resume(monkeypatch):
-    monkeypatch.setenv("SUITE_SKIP", "resume")
+def no_ams(monkeypatch):
+    monkeypatch.setenv("SUITE_SKIP", "ams")  # this branch's default
 
 
-async def test_without_resume_it_is_gone_everywhere(no_resume, portal, fake_apps):
+async def test_without_ams_it_is_gone_everywhere(no_ams, portal, fake_apps):
     await seed_admin(portal)
     await sign_in(portal, ADMIN)
     me = (await portal.get("/api/me")).json()
-    # Not even the global admin, who normally always holds it.
-    assert me["access"] == {"kanban": "admin", "lms": "admin", "expense": "admin", "ams": "admin"}
-    assert me["apps"] == ["lms", "expense", "kanban", "ams"]
-    assert "resume" not in (await portal.get("/api/health")).json()["services"]
-    assert (await portal.get("/api/launch/resume")).status_code == 404
-
-    granted = await portal.post("/api/admin/users", json={
-        "email": "rec@tektalis.com", "employeeCode": "EMP-REC", "access": {"resume": {"role": "recruiter"}}})
-    assert granted.status_code == 422 and granted.json()["code"] == "APP_SKIPPED"
-    # "No access" there is fine (older forms send every app).
-    ok = await portal.post("/api/admin/users", json={
-        "email": "fine@tektalis.com", "employeeCode": "EMP-FINE", "access": {"lms": {"role": "employee"}, "resume": {"role": None}}})
-    assert ok.status_code in (200, 201), ok.text
-    users = (await portal.get("/api/admin/users")).json()["items"]
-    assert all("resume" not in u["access"] for u in users)
-
-
-@pytest.fixture
-def no_resume_no_ams(monkeypatch):
-    monkeypatch.setenv("SUITE_SKIP", "resume,ams")  # the without-resume branch's default
-
-
-async def test_without_resume_and_ams_both_are_gone(no_resume_no_ams, portal, fake_apps):
-    await seed_admin(portal)
-    await sign_in(portal, ADMIN)
-    me = (await portal.get("/api/me")).json()
+    # Not even the global admin, who normally always holds every app.
     assert me["access"] == {"kanban": "admin", "lms": "admin", "expense": "admin"}
     assert me["apps"] == ["lms", "expense", "kanban"]
     services = (await portal.get("/api/health")).json()["services"]
-    assert "ams" not in services and "resume" not in services
+    assert "ams" not in services
     assert (await portal.get("/api/launch/ams")).status_code == 404
 
     granted = await portal.post("/api/admin/users", json={
         "email": "assets@tektalis.com", "employeeCode": "EMP-AST", "access": {"ams": {"role": "manager"}}})
     assert granted.status_code == 422 and granted.json()["code"] == "APP_SKIPPED"
+    # "No access" there is fine (older forms send every app).
+    ok = await portal.post("/api/admin/users", json={
+        "email": "fine@tektalis.com", "employeeCode": "EMP-FINE", "access": {"lms": {"role": "employee"}, "ams": {"role": None}}})
+    assert ok.status_code in (200, 201), ok.text
+    users = (await portal.get("/api/admin/users")).json()["items"]
+    assert all("ams" not in u["access"] for u in users)
 
 
 async def test_resend_invite_once_a_minute(portal):

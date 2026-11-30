@@ -5,7 +5,7 @@ export type Preset = "linen" | "harbour" | "graphite";
 export type Mode = "system" | "light" | "dark";
 
 /** TT Suite apps and the portal's GET /api/me (camelCase). */
-export type SuiteApp = "kanban" | "lms" | "expense" | "ams" | "resume";
+export type SuiteApp = "kanban" | "lms" | "expense" | "ams";
 export interface SuitePreferences { preset: Preset; mode: Mode }
 export interface SuiteMe {
   id: string;

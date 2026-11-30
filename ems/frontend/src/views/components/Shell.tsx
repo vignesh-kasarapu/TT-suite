@@ -146,7 +146,7 @@ export function Shell() {
       </header>
       <aside className="side">{nav}</aside>
       {/* main is the scroll container (the top bar and side nav stay put), so it is keyboard-reachable.
-          Page changes match the Resume Evaluator: the old page fades up and out, then the new one fades up in
+          Page changes: the old page fades up and out, then the new one fades up in
           (0.15 s each); the scroll goes back to the top in between. */}
       <main className="main" id="main" tabIndex={0} ref={mainRef}>
         <MotionConfig reducedMotion="user">
